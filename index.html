@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="theme-color" content="#f3dfae"><title>Thiệp</title><link rel="icon" href="data:,">
+<style>html,body{height:100%;margin:0;background:#f3dfae;color:#7d0d16}body{display:grid;place-items:center;font:18px/1.5 Georgia,serif;text-align:center}p{padding:24px}</style></head>
+<body><p id="m">Đang mang thư tới…</p><script>
+(async()=>{const m=document.getElementById("m"),key=(location.hash.match(/\w+/)||[""])[0];
+if(!key){m.textContent="Link chưa đủ. Hãy mở đúng đường link đã được gửi.";return}
+let b;try{const r=await fetch("data.bin");if(!r.ok)throw 0;b=await r.arrayBuffer()}catch(e){m.textContent="Mạng chập chờn. Tải lại trang giúp nhé.";return}
+try{const S=crypto.subtle,a=await S.importKey("raw",new TextEncoder().encode(key),"PBKDF2",false,["deriveKey"]),
+k=await S.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b.slice(0,16),iterations:250000},a,{name:"AES-GCM",length:256},false,["decrypt"]),
+d=await S.decrypt({name:"AES-GCM",iv:b.slice(16,28)},k,b.slice(28)),n=new DataView(d).getUint32(0),h=JSON.parse(new TextDecoder().decode(d.slice(4,4+n)));
+let o=4+n;const u=h.files.map(([l,t])=>{const x=URL.createObjectURL(new Blob([d.slice(o,o+l)],{type:t}));o+=l;return x});
+const w=h.html.replace(/@@(\d+)@@/g,(_,i)=>u[i]);document.open();document.write(w);document.close()}
+catch(e){m.textContent="Link không đúng. Hãy mở đúng đường link đã được gửi."}})();
+</script></body></html>
